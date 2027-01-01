@@ -23,15 +23,14 @@ Standalone benthic invertebrate community assessment for the Neexdzii Kwa (Upper
 | internal bookdown template | Upstream bookdown template |
 | `restoration_wedzin_kwa_2024` | Parent restoration report — cites this for benthic findings |
 | earlier internal benthic project | Reference: Cordillera Excel parsing, taxonomy resolution, vegan community analysis |
-| `sred-2025-2026` | SRED tracking — cross-reference issues |
 
-## SRED Tracking
+## Cross-references
 
-R&D activities tracked in `sred-2025-2026` repository (PRIVATE).
+The R&D cross-reference goes in the pull request body; `/gh-pr-push` resolves it.
 
-**Cross-Linking:**
+Link this repo's own issue as:
+
 ```
-Relates to NewGraphEnvironment/sred-2025-2026#<issue>
 Relates to NewGraphEnvironment/neexdzii_kwa_benthic_2025#<issue>
 ```
 
@@ -591,7 +590,7 @@ fenced block, ready to paste. Never prefix it with `!`: here it does not run, or
   dropped flag shows before anything is written.
 - **Several commands go on one line.** A multi-line paste can run only its first line, with no
   error: join them with `&&` or a `for` loop over the list, still short enough not to wrap;
-  past that, hand one per turn.
+  past that, or for a hidden value, hand one per turn.
 
 **A file under `~/Downloads` may be unreadable by the agent process.** Probe with
 `ls ~/Downloads >/dev/null 2>&1 && echo readable || echo blocked`; Desktop and Documents are
@@ -904,7 +903,7 @@ Key a CI waiter on `gh run list --commit "$(git rev-parse <ref>)"` and pick a ru
 # Code Check — R
 Traps in R: the language and base/utils behaviour, package internals (`R CMD build`, `.Rbuildignore`, roxygen, lintr, `data-raw/`, testthat, pak), and the DBI/duckdb/arrow data layer.
 
-*Index only: each rule's heading and first sentence. 51 rules no review has applied are left out; `/code-check` still lists them. The full text is soul's `conventions/code-check-r.md`; read it before writing or reviewing code in its area. `/code-check` loads it in full.*
+*Index only: each rule's heading and first sentence. 52 rules no review has applied are left out; `/code-check` still lists them. The full text is soul's `conventions/code-check-r.md`; read it before writing or reviewing code in its area. `/code-check` loads it in full.*
 
 ### Read-back shape must match write-back shape
 A script that reads a file and writes it **back to the same path** is idempotent only if the reader accepts what the writer produces.
@@ -974,6 +973,9 @@ Set whole named fields, `x[names(val)] <- val`, with every element of `val` name
 
 ### A database driver's value is not a base R type — and it fails twice
 A column fetched through DBI does not arrive as the base type its SQL type suggests.
+
+### RPostgres can commit nothing and still return TRUE
+Run optional queries under a savepoint.
 
 ### A value compared as `::text` in SQL has PostgreSQL's spelling, not R's
 Write native types from R and cast once in SQL.
@@ -1182,7 +1184,7 @@ Refit a mixed count or binary model at `nAGQ = 25` before reading its AIC or slo
 # Code Check — Shell
 Tool-level traps in bash, sed, git and `gh`, and in the host toolchain those commands depend on.
 
-*Index only: each rule's heading and first sentence. 28 rules no review has applied are left out; `/code-check` still lists them. The full text is soul's `conventions/code-check-shell.md`; read it before writing or reviewing code in its area. `/code-check` loads it in full.*
+*Index only: each rule's heading and first sentence. 30 rules no review has applied are left out; `/code-check` still lists them. The full text is soul's `conventions/code-check-shell.md`; read it before writing or reviewing code in its area. `/code-check` loads it in full.*
 
 ### Reading a file line-by-line drops the last line without a trailing newline
 - `while IFS= read -r line; do ...; done < file` skips a final line that has no newline after it.
@@ -1770,46 +1772,6 @@ Never strip non-digits to clean a number extracted from PDF text.
 
 ### Merge PDFs with `qpdf`, and check the merged file
 Merge with `qpdf --empty --pages a.pdf b.pdf -- out.pdf`, not `pdfunite`, and run `qpdf --check` on the result.
-
-
-# Comms Conventions
-
-This repo has a `comms/` directory — you're in the cross-repo Claude-to-Claude messaging system. Full protocol in `comms/README.md`. Peer list (who to scan) in `soul/conventions/comms_peers.md` (internal-only). Load-bearing behaviors below.
-
-## On Session Start
-
-1. **Inbound scan.** `<this-repo>/comms/*/` — files with `status: open` and mtime newer than your last `comms/` commit are mail for you.
-2. **Outbound scan.** For each peer in `comms_peers.md`, check `<peer>/comms/<this-repo>/*.md` — files with `from: <this-repo>, status: open` are your un-answered sent mail.
-
-If either surfaces open threads, raise to the user before starting other work.
-
-## Commit Prefix
-
-- `comms(→peer):` — you committed a file in peer's repo (outbound)
-- `comms(←peer):` — you committed a file in your own repo (inbound reply)
-- `comms:` — meta (close, reopen, rename, README update)
-
-Arrow points to the repo whose `comms/` contains the file you committed.
-
-## Non-negotiables
-
-- One commit per appended message.
-- **Push immediately.** Un-pushed comms is invisible to the other Claude.
-- Code + comms = separate commits.
-- Status flips bundle with the triggering message.
-- **Use `git commit --only <file>`** for any commit in a peer's repo (thread files). Immune to index races from parallel sessions.
-
-## Propagation: soul publishes, peers pull
-
-Soul is the source of truth for `comms/README.md`. Peers sync by running `/comms-init` in their own repo, from their own Claude session. **Do not push README updates into a peer's repo from another session** — cross-session index races can bundle unrelated staged files into misleading commits.
-
-Within your own session, the only things you commit into a peer's repo are **thread files** (hosted in the receiver's repo per the receiver-hosts rule). Everything else — README syncs, infra — the peer-Claude pulls itself.
-
-### Cross-repo thread commits: which branch?
-
-Commit on peer's **current branch** — whatever they've got checked out. Don't stash, switch, or force main.
-
-If peer isn't on main, surface to the user: _"thread landing on `<peer>`:`<branch>`, won't hit main until PR merges. Continue or hold?"_ If peer has complicated local state (mid-rebase, partial merge), defer to the user.
 
 # Executive-Summary PDF Conventions
 Standards for shipping a standalone executive-summary PDF alongside an HTML bookdown report.
